@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attar de Astana — Luxury Attar &amp; Oud Perfumes | Dubai</title>
+  <meta name="description" content="Attar de Astana — the ancient art of attar-making since 1973. Luxury oud, organic and gourmand fragrances crafted from the world's most precious natural ingredients. Dubai." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Animated grain / particles -->
+  <canvas id="particles" class="particles" aria-hidden="true"></canvas>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader">
+    <div class="preloader__inner">
+      <span class="preloader__word">ATTAR</span>
+      <span class="preloader__word preloader__word--accent">de ASTANA</span>
+      <div class="preloader__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="nav" id="nav">
+    <a href="#home" class="nav__brand">
+      <span class="nav__brand-main">ATTAR</span>
+      <span class="nav__brand-sub">de ASTANA</span>
+    </a>
+    <nav class="nav__links" id="navLinks">
+      <a href="#collections" data-link>Collections</a>
+      <a href="#showcase" data-link>Signature</a>
+      <a href="#story" data-link>Heritage</a>
+      <a href="#craft" data-link>The Craft</a>
+      <a href="#contact" data-link>Contact</a>
+    </nav>
+    <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero__layer hero__layer--glow" data-parallax data-speed="0.15"></div>
+    <div class="hero__layer hero__layer--orb1" data-parallax data-speed="0.35"></div>
+    <div class="hero__layer hero__layer--orb2" data-parallax data-speed="0.55"></div>
+    <div class="hero__mist" data-parallax data-speed="0.2"></div>
+
+    <div class="hero__content" id="heroContent">
+      <p class="hero__eyebrow reveal">Est. 1973 · Assam → Dubai</p>
+      <h1 class="hero__title">
+        <span class="line"><span class="reveal-text">The Ancient Art</span></span>
+        <span class="line"><span class="reveal-text">of <em>Attar</em></span></span>
+      </h1>
+      <p class="hero__sub reveal">Liquid gold, distilled from the world's most precious botanicals — oud, rose, vanilla orchid and rare resins. A scent that becomes a memory.</p>
+      <div class="hero__cta reveal">
+        <a href="#collections" class="btn btn--gold" data-magnetic>Explore Collections</a>
+        <a href="#story" class="btn btn--ghost" data-magnetic>Our Heritage</a>
+      </div>
+    </div>
+
+    <!-- 3D Hero bottle -->
+    <div class="hero__bottle-wrap" id="heroBottle" data-parallax data-speed="0.08">
+      <div class="bottle bottle--hero scent--oud" data-tilt>
+        <div class="bottle__cap"></div>
+        <div class="bottle__collar"></div>
+        <div class="bottle__neck"></div>
+        <div class="bottle__body">
+          <div class="bottle__liquid"></div>
+          <div class="bottle__shine"></div>
+          <div class="bottle__label">
+            <span class="bottle__label-brand">ATTAR de ASTANA</span>
+            <span class="bottle__label-name">ROYAL OUD</span>
+            <span class="bottle__label-vol">100 ml · Extrait</span>
+          </div>
+        </div>
+        <div class="bottle__reflection"></div>
+      </div>
+    </div>
+
+    <a href="#collections" class="hero__scroll" aria-label="Scroll down">
+      <span class="hero__scroll-line"></span>
+      <span class="hero__scroll-text">Scroll</span>
+    </a>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>OUD</span><span>·</span><span>ORGANICA</span><span>·</span><span>GOURMAND</span><span>·</span><span>WADI</span><span>·</span><span>MUSK</span><span>·</span><span>AMBER</span><span>·</span><span>ROSE</span><span>·</span>
+      <span>OUD</span><span>·</span><span>ORGANICA</span><span>·</span><span>GOURMAND</span><span>·</span><span>WADI</span><span>·</span><span>MUSK</span><span>·</span><span>AMBER</span><span>·</span><span>ROSE</span><span>·</span>
+    </div>
+  </div>
+
+  <!-- COLLECTIONS -->
+  <section class="collections" id="collections">
+    <div class="section-head">
+      <p class="section-head__eyebrow reveal">01 — Curated Worlds</p>
+      <h2 class="section-head__title reveal">Our Collections</h2>
+      <p class="section-head__lead reveal">Each collection is a journey — from 100% organic botanicals to the smoky depths of pure agarwood. Crafted without compromise.</p>
+    </div>
+
+    <div class="coll-grid">
+      <article class="coll-card reveal" data-tilt data-glow>
+        <div class="coll-card__bg coll-card__bg--organica"></div>
+        <div class="coll-card__content">
+          <span class="coll-card__index">01</span>
+          <h3>Organica</h3>
+          <p>100% organic, hand-harvested botanicals. Purity you can wear.</p>
+          <span class="coll-card__link">Discover →</span>
+        </div>
+      </article>
+
+      <article class="coll-card reveal" data-tilt data-glow>
+        <div class="coll-card__bg coll-card__bg--oud"></div>
+        <div class="coll-card__content">
+          <span class="coll-card__index">02</span>
+          <h3>Oud &amp; Mountain</h3>
+          <p>The world's most precious agarwood, from sacred forests.</p>
+          <span class="coll-card__link">Discover →</span>
+        </div>
+      </article>
+
+      <article class="coll-card reveal" data-tilt data-glow>
+        <div class="coll-card__bg coll-card__bg--gourmand"></div>
+        <div class="coll-card__content">
+          <span class="coll-card__index">03</span>
+          <h3>Gourmand</h3>
+          <p>Creamy vanilla, tonka and almond — addictive warmth.</p>
+          <span class="coll-card__link">Discover →</span>
+        </div>
+      </article>
+
+      <article class="coll-card reveal" data-tilt data-glow>
+        <div class="coll-card__bg coll-card__bg--wadi"></div>
+        <div class="coll-card__content">
+          <span class="coll-card__index">04</span>
+          <h3>Wadi</h3>
+          <p>Lajab, Tiwi, Shab &amp; Dhum — nature's hidden valleys.</p>
+          <span class="coll-card__link">Discover →</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SIGNATURE SHOWCASE (horizontal scroll) -->
+  <section class="showcase" id="showcase">
+    <div class="section-head section-head--center">
+      <p class="section-head__eyebrow reveal">02 — The Signature Edit</p>
+      <h2 class="section-head__title reveal">Bottled Masterpieces</h2>
+    </div>
+
+    <div class="showcase__track" id="showcaseTrack">
+      <div class="showcase__sticky">
+        <div class="showcase__rail" id="showcaseRail">
+
+          <article class="product scent--vanilla">
+            <div class="product__visual">
+              <div class="bottle scent--vanilla" data-tilt>
+                <div class="bottle__cap"></div><div class="bottle__collar"></div><div class="bottle__neck"></div>
+                <div class="bottle__body">
+                  <div class="bottle__liquid"></div><div class="bottle__shine"></div>
+                  <div class="bottle__label"><span class="bottle__label-brand">ATTAR de ASTANA</span><span class="bottle__label-name">ORGANICA VANILLA</span><span class="bottle__label-vol">100 ml · EDP</span></div>
+                </div>
+                <div class="bottle__reflection"></div>
+              </div>
+            </div>
+            <div class="product__info">
+              <span class="product__tag">Oriental Gourmand · Unisex</span>
+              <h3>Organica Vanilla</h3>
+              <p>A creamy gourmand signature. Fresh vanilla orchid &amp; bergamot melt into pure Bourbon vanilla, jasmine and tonka, resting on sandalwood, amber and soft musk.</p>
+              <div class="product__notes"><span>Vanilla Orchid</span><span>Tonka Bean</span><span>Sandalwood</span></div>
+              <span class="product__price">AED 325 <small>/ 100ml</small></span>
+            </div>
+          </article>
+
+          <article class="product scent--amber">
+            <div class="product__visual">
+              <div class="bottle scent--amber" data-tilt>
+                <div class="bottle__cap"></div><div class="bottle__collar"></div><div class="bottle__neck"></div>
+                <div class="bottle__body">
+                  <div class="bottle__liquid"></div><div class="bottle__shine"></div>
+                  <div class="bottle__label"><span class="bottle__label-brand">ATTAR de ASTANA</span><span class="bottle__label-name">ORGANICA AMBER</span><span class="bottle__label-vol">100 ml · EDP</span></div>
+                </div>
+                <div class="bottle__reflection"></div>
+              </div>
+            </div>
+            <div class="product__info">
+              <span class="product__tag">Oriental Amber Woody · Unisex</span>
+              <h3>Organica Amber</h3>
+              <p>Sparkling bergamot &amp; orange blossom over golden amber resin and labdanum, softened by creamy vanilla, sandalwood, patchouli and natural musk.</p>
+              <div class="product__notes"><span>Amber Resin</span><span>Labdanum</span><span>Patchouli</span></div>
+              <span class="product__price">AED 325 <small>/ 100ml</small></span>
+            </div>
+          </article>
+
+          <article class="product scent--rose">
+            <div class="product__visual">
+              <div class="bottle scent--rose" data-tilt>
+                <div class="bottle__cap"></div><div class="bottle__collar"></div><div class="bottle__neck"></div>
+                <div class="bottle__body">
+                  <div class="bottle__liquid"></div><div class="bottle__shine"></div>
+                  <div class="bottle__label"><span class="bottle__label-brand">ATTAR de ASTANA</span><span class="bottle__label-name">ORGANICA ROSE</span><span class="bottle__label-vol">100 ml · EDP</span></div>
+                </div>
+                <div class="bottle__reflection"></div>
+              </div>
+            </div>
+            <div class="product__info">
+              <span class="product__tag">Floral · Organic</span>
+              <h3>Organica Rose</h3>
+              <p>A velvet bouquet of hand-picked petals, dewy and radiant — the timeless heart of Arabian perfumery, captured with 100% organic purity.</p>
+              <div class="product__notes"><span>Damask Rose</span><span>Geranium</span><span>White Musk</span></div>
+              <span class="product__price">AED 325 <small>/ 100ml</small></span>
+            </div>
+          </article>
+
+          <article class="product scent--redpyramid">
+            <div class="product__visual">
+              <div class="bottle scent--redpyramid" data-tilt>
+                <div class="bottle__cap"></div><div class="bottle__collar"></div><div class="bottle__neck"></div>
+                <div class="bottle__body">
+                  <div class="bottle__liquid"></div><div class="bottle__shine"></div>
+                  <div class="bottle__label"><span class="bottle__label-brand">ATTAR de ASTANA</span><span class="bottle__label-name">RED PYRAMID</span><span class="bottle__label-vol">100 ml · EDP</span></div>
+                </div>
+                <div class="bottle__reflection"></div>
+              </div>
+            </div>
+            <div class="product__info">
+              <span class="product__tag">Woody Spicy · Men</span>
+              <h3>Red Pyramid</h3>
+              <p>A bold Arabic statement — striking spice opens to a smoky heart of incense, cedarwood and robust vetiver. Commanding from first breath to dry-down.</p>
+              <div class="product__notes"><span>Spices</span><span>Incense</span><span>Cedarwood</span></div>
+              <span class="product__price">AED 299 <small>/ 100ml</small></span>
+            </div>
+          </article>
+
+          <article class="product scent--mountain">
+            <div class="product__visual">
+              <div class="bottle scent--mountain" data-tilt>
+                <div class="bottle__cap"></div><div class="bottle__collar"></div><div class="bottle__neck"></div>
+                <div class="bottle__body">
+                  <div class="bottle__liquid"></div><div class="bottle__shine"></div>
+                  <div class="bottle__label"><span class="bottle__label-brand">ATTAR de ASTANA</span><span class="bottle__label-name">MOUNT SUSITNA</span><span class="bottle__label-vol">100 ml · EDP</span></div>
+                </div>
+                <div class="bottle__reflection"></div>
+              </div>
+            </div>
+            <div class="product__info">
+              <span class="product__tag">Fresh Aromatic · Unisex</span>
+              <h3>Mount Susitna</h3>
+              <p>Inspired by the towering beauty of Alaska's sleeping mountain — a clean, crisp aura of alpine air, frozen citrus and luminous white woods.</p>
+              <div class="product__notes"><span>Frozen Citrus</span><span>Alpine Air</span><span>White Woods</span></div>
+              <span class="product__price">AED 299 <small>/ 100ml</small></span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY / HERITAGE (parallax) -->
+  <section class="story" id="story">
+    <div class="story__bg" data-parallax data-speed="0.25"></div>
+    <div class="story__grid">
+      <div class="story__media reveal">
+        <div class="story__media-inner" data-tilt>
+          <div class="bottle bottle--small scent--musk">
+            <div class="bottle__cap"></div><div class="bottle__collar"></div><div class="bottle__neck"></div>
+            <div class="bottle__body"><div class="bottle__liquid"></div><div class="bottle__shine"></div>
+              <div class="bottle__label"><span class="bottle__label-brand">ATTAR de ASTANA</span><span class="bottle__label-name">PURE MUSK</span><span class="bottle__label-vol">Heritage</span></div>
+            </div>
+            <div class="bottle__reflection"></div>
+          </div>
+        </div>
+        <span class="story__year" data-parallax data-speed="0.4">1973</span>
+      </div>
+
+      <div class="story__text">
+        <p class="section-head__eyebrow reveal">03 — Heritage</p>
+        <h2 class="section-head__title reveal">From a small distillery in Assam<br/>to the heart of Dubai.</h2>
+        <p class="reveal">In 1973, master perfumer <strong>Abdul Lateef Agarwala</strong> began distilling fragrances from locally sourced agarwood, jasmine and the rare Assamese <em>kopou phool</em> orchid — a quiet devotion to nature and tradition.</p>
+        <p class="reveal">In 1993 the house carried its artisanal creations to the UAE. Today, Attar de Astana is celebrated across the Middle East, Africa and the CIS — a name devoted to restoring the ancient art of attar-making.</p>
+        <div class="stats">
+          <div class="stat reveal"><span class="stat__num" data-count="50">0</span><span class="stat__label">Years of craft</span></div>
+          <div class="stat reveal"><span class="stat__num" data-count="100">0</span><span class="stat__label">% Natural ingredients</span></div>
+          <div class="stat reveal"><span class="stat__num" data-count="30">0</span><span class="stat__label">Countries served</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE CRAFT (sticky reveal steps) -->
+  <section class="craft" id="craft">
+    <div class="section-head section-head--center">
+      <p class="section-head__eyebrow reveal">04 — The Craft</p>
+      <h2 class="section-head__title reveal">From Petal to Perfume</h2>
+    </div>
+    <div class="craft__steps">
+      <article class="craft__step reveal" data-glow>
+        <span class="craft__num">①</span>
+        <h3>Hand Harvest</h3>
+        <p>Botanicals and resins are ethically gathered at peak bloom, by hand, at first light.</p>
+      </article>
+      <article class="craft__step reveal" data-glow>
+        <span class="craft__num">②</span>
+        <h3>Slow Distillation</h3>
+        <p>Traditional <em>deg &amp; bhapka</em> copper stills coax out the soul of each ingredient — no synthetics, no shortcuts.</p>
+      </article>
+      <article class="craft__step reveal" data-glow>
+        <span class="craft__num">③</span>
+        <h3>Patient Maturation</h3>
+        <p>Oils rest and marry over months, deepening into a single, harmonious accord.</p>
+      </article>
+      <article class="craft__step reveal" data-glow>
+        <span class="craft__num">④</span>
+        <h3>The Final Pour</h3>
+        <p>Bottled in eco-conscious flacons, cruelty-free, and sealed as liquid memory.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="cta__inner reveal" data-tilt>
+      <p class="section-head__eyebrow">Begin your scent journey</p>
+      <h2>Find the fragrance<br/>that remembers you.</h2>
+      <a href="#contact" class="btn btn--gold" data-magnetic>Discover Your Scent</a>
+    </div>
+  </section>
+
+  <!-- CONTACT / FOOTER -->
+  <footer class="footer" id="contact">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <span class="nav__brand-main">ATTAR</span>
+        <span class="nav__brand-sub">de ASTANA</span>
+        <p>The ancient art of attar-making, reborn. Crafted in Assam, perfected in Dubai.</p>
+      </div>
+      <nav class="footer__col">
+        <h4>Collections</h4>
+        <a href="#collections" data-link>Organica</a>
+        <a href="#collections" data-link>Oud &amp; Mountain</a>
+        <a href="#collections" data-link>Gourmand</a>
+        <a href="#collections" data-link>Wadi</a>
+      </nav>
+      <nav class="footer__col">
+        <h4>House</h4>
+        <a href="#story" data-link>Heritage</a>
+        <a href="#craft" data-link>The Craft</a>
+        <a href="#showcase" data-link>Signature Edit</a>
+      </nav>
+      <div class="footer__col">
+        <h4>Visit</h4>
+        <p>Dubai, United Arab Emirates</p>
+        <a href="https://attardeastana.com" target="_blank" rel="noopener">attardeastana.com</a>
+        <a href="#home" data-link>Back to top ↑</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 1973–2026 Attar de Astana. All rights reserved.</span>
+      <span>Crafted with devotion · Dubai</span>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
