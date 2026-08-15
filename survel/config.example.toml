@@ -1,0 +1,23 @@
+# Survel configuration. Copy to config.toml and edit.
+# Secrets do NOT go here -- see .env.example.
+
+[assistant]
+name = "Survel"
+owner = "limitless2t"
+purpose = "a voice-first personal assistant that helps run my business"
+
+[model]
+provider = "anthropic"
+name = "claude-opus-5"
+max_tokens = 8192
+# low | medium | high | xhigh | max -- lower is faster, which matters when
+# someone is waiting to hear the answer out loud.
+effort = "medium"
+# "omitted" (a silent pause) or "summarized" (watch it reason).
+thinking_display = "omitted"
+
+[paths]
+data_dir = "data"
+
+[history]
+max_turns = 40

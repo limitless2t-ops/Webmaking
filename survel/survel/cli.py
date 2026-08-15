@@ -1,0 +1,104 @@
+"""The typed interface.
+
+Built first, kept forever. This is how every future change gets debugged, and
+it is the graceful fallback whenever audio misbehaves.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .agent import Agent
+from .config import Config, load_config, load_dotenv
+from .llm import build_provider
+
+BANNER = """{name} -- typed session. Ctrl-C or /quit to leave.
+  /reset   forget this conversation
+  /help    show commands
+"""
+
+
+def _print_text(chunk: str) -> None:
+    sys.stdout.write(chunk)
+    sys.stdout.flush()
+
+
+class Console:
+    """Terminal I/O for one conversation. Knows nothing about thinking."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self._thinking_shown = False
+        self._started_text = False
+
+    def on_event(self, event: str) -> None:
+        # Show *something* the moment we start waiting, so a silence never
+        # reads as "it broke".
+        if event == "thinking" and not self._thinking_shown:
+            self._thinking_shown = True
+            sys.stdout.write("(thinking...)")
+            sys.stdout.flush()
+
+    def on_text(self, chunk: str) -> None:
+        if not self._started_text:
+            self._started_text = True
+            if self._thinking_shown:
+                sys.stdout.write("\r" + " " * 14 + "\r")
+            sys.stdout.write(f"{self.name}: ")
+        _print_text(chunk)
+
+    def finish(self, reply: str) -> None:
+        if not self._started_text and reply:
+            if self._thinking_shown:
+                sys.stdout.write("\r" + " " * 14 + "\r")
+            sys.stdout.write(f"{self.name}: {reply}")
+        sys.stdout.write("\n\n")
+        sys.stdout.flush()
+        self._thinking_shown = False
+        self._started_text = False
+
+
+def chat_loop(cfg: Config, agent: Agent) -> int:
+    name = cfg.get("assistant.name", "Survel")
+    print(BANNER.format(name=name))
+    console = Console(name)
+
+    while True:
+        try:
+            user = input("you: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nbye.")
+            return 0
+
+        if not user:
+            continue
+        if user in {"/quit", "/exit"}:
+            print("bye.")
+            return 0
+        if user == "/reset":
+            agent.reset()
+            print("(conversation cleared)\n")
+            continue
+        if user == "/help":
+            print(BANNER.format(name=name))
+            continue
+
+        reply = agent.send(user, on_text=console.on_text, on_event=console.on_event)
+        console.finish(reply)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="survel", description="Survel, a voice-first assistant.")
+    parser.add_argument("-c", "--config", help="path to config.toml")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("chat", help="typed conversation (default)")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    load_dotenv()
+    cfg = load_config(args.config)
+    agent = Agent(cfg, build_provider(cfg))
+    return chat_loop(cfg, agent)
