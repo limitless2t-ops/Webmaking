@@ -12,7 +12,9 @@ import sys
 from .agent import Agent
 from .config import Config, load_config, load_dotenv
 from .llm import build_provider
+from .audit import Audit, format_event
 from .checks import build_check_registry
+from .confirm import HEARTBEAT, VOICE, build_confirmer
 from .heartbeat import Heartbeat
 from .memory import Memory
 from .notices import Notices
@@ -128,6 +130,10 @@ def voice_loop(cfg: Config, agent: Agent) -> int:
         print("  (pynput not available, so it is Enter-to-start / Enter-to-stop)")
     print()
 
+    # In a voice session the gate must be heard, not just printed.
+    agent.confirmer = build_confirmer(cfg, speak=speaker.say)
+    agent.origin = VOICE
+
     return VoiceSession(
         agent,
         mic,
@@ -169,6 +175,18 @@ def notices_command(cfg: Config, notices: Notices, args) -> int:
     return 0
 
 
+def log_command(audit: Audit, args) -> int:
+    """The audit trail: what Survel did, and what it cost."""
+    events = audit.tail(args.count, kind=args.kind)
+    if not events:
+        print("Nothing logged yet.")
+        return 0
+    for event in events:
+        print(format_event(event))
+    print(f"\nTotal model cost so far: ${audit.total_cost():.4f}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="survel", description="Survel, a voice-first assistant.")
     parser.add_argument("-c", "--config", help="path to config.toml")
@@ -183,6 +201,14 @@ def build_parser() -> argparse.ArgumentParser:
     pause = sub.add_parser("pause", help="kill switch: stop all proactive behaviour")
     pause.add_argument("--reason", help="a note to your future self")
     sub.add_parser("resume", help="undo pause")
+
+    log = sub.add_parser("log", help="what Survel did, and what it cost")
+    log.add_argument("-n", "--count", type=int, default=40, help="how many events")
+    log.add_argument(
+        "--kind",
+        choices=["tool", "confirm", "model", "notice", "injection_flagged"],
+        help="filter to one kind of event",
+    )
     return parser
 
 
@@ -196,12 +222,28 @@ def main(argv: list[str] | None = None) -> int:
         owner=cfg.get("assistant.owner", "the owner"),
         max_in_prompt=cfg.get("memory.max_in_prompt", 40),
     )
-    agent = Agent(cfg, build_provider(cfg), registry, ToolContext(cfg=cfg), memory)
+    audit = Audit(cfg.data_dir / "audit.jsonl", prices=cfg.section("pricing") or None)
+    agent = Agent(
+        cfg,
+        build_provider(cfg),
+        registry,
+        ToolContext(cfg=cfg),
+        memory,
+        confirmer=build_confirmer(cfg),
+        audit=audit,
+    )
     notices = Notices(cfg.data_dir / "notices.json")
-    heartbeat = Heartbeat(cfg, build_check_registry(cfg), notices)
+    heartbeat = Heartbeat(
+        cfg,
+        build_check_registry(cfg),
+        notices,
+        on_notice=lambda n: audit.notice_surfaced(n.title, n.level, n.source),
+    )
 
     if args.command == "notices":
         return notices_command(cfg, notices, args)
+    if args.command == "log":
+        return log_command(audit, args)
     if args.command == "pause":
         heartbeat.pause(args.reason or "")
         print("Proactive behaviour paused. You can still talk to me normally.")

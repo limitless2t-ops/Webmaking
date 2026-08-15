@@ -70,3 +70,22 @@ overdue_threshold = 1
 enabled = true
 interval_seconds = 86400
 announce = false
+
+[safety]
+# Tools that stop and ask, beyond the ones that declare themselves
+# consequential in code. Add names here freely -- it is the cheap direction.
+always_confirm = []
+# Tools that may run unattended even though they declare themselves
+# consequential. Add to this one only deliberately.
+never_confirm = []
+# How long to wait for an answer before doing nothing and leaving it alone.
+# Omit for "wait indefinitely" (only sensible when you are definitely there).
+confirm_timeout_seconds = 120
+
+[pricing]
+# US dollars per million tokens, for the running cost tally. Correct these
+# when prices change -- they are here so you never have to edit code for it.
+input = 5.00
+output = 25.00
+cache_read = 0.50
+cache_write = 6.25

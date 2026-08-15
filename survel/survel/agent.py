@@ -11,9 +11,12 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from .audit import Audit
 from .config import Config
+from .confirm import TYPED, ConfirmRequest, Confirmer, Decision
 from .llm import Provider, ProviderError, ToolCall, Turn
 from .memory import Memory
+from .safety import find_instruction_like, wrap_untrusted
 from .tools import Registry, ToolContext, ToolResult
 
 TextSink = Callable[[str], None]
@@ -28,6 +31,8 @@ class Agent:
         registry: Registry | None = None,
         tool_context: ToolContext | None = None,
         memory: Memory | None = None,
+        confirmer: Confirmer | None = None,
+        audit: Audit | None = None,
     ) -> None:
         self.cfg = cfg
         self.provider = provider
@@ -38,6 +43,11 @@ class Agent:
             # Tools reach memory through the same instance the prompt uses, so
             # a fact recorded mid-conversation is visible on the next turn.
             self.ctx.extras.setdefault("memory", memory)
+        # The gate. Without one, consequential tools are refused rather than
+        # run -- failing closed is the only safe default here.
+        self.confirmer = confirmer
+        self.audit = audit
+        self.origin = TYPED
         self.messages: list[dict[str, Any]] = []
         self.max_turns: int = cfg.get("history.max_turns", 40)
         # The model may want several tools in a row before it is ready to
@@ -86,6 +96,7 @@ class Agent:
         *,
         on_text: TextSink | None = None,
         on_event: EventSink | None = None,
+        origin: str | None = None,
     ) -> str:
         """Take one turn of input, think, produce a reply.
 
@@ -93,6 +104,8 @@ class Agent:
         failures -- a slow or unreachable model produces a plain sentence and a
         clean prompt for the next turn, not a stack trace.
         """
+        if origin is not None:
+            self.origin = origin
         mark = len(self.messages)
         self.messages.append({"role": "user", "content": user_text})
         try:
@@ -122,6 +135,13 @@ class Agent:
                 on_event=on_event,
             )
 
+            if self.audit is not None:
+                self.audit.model_turn(
+                    turn.usage,
+                    model=self.cfg.get("model.name", "unknown"),
+                    origin=self.origin,
+                )
+
             if turn.refusal:
                 # Unwind the whole exchange -- a half-finished tool round left
                 # in the history would break the next turn.
@@ -150,17 +170,88 @@ class Agent:
         )
 
     def _run_tool(self, call: ToolCall, *, on_event: EventSink | None) -> dict[str, Any]:
-        """Run one tool call and shape the result for the conversation."""
+        """Run one tool call -- through the gate, if it needs one."""
+        tool = self.registry.get(call.name)
+
+        if tool is not None and self._needs_confirmation(tool):
+            decision = self._ask_permission(tool, call)
+            if not decision.allowed:
+                return self._tool_result_block(
+                    call,
+                    ToolResult(
+                        f"Not done -- {decision.reason}. Nothing was changed. "
+                        "Tell the owner what you were about to do and why it "
+                        "was stopped, then wait for them.",
+                        is_error=False,
+                    ),
+                )
+
         if on_event:
             on_event(f"running:{call.name}")
         result = self.registry.run(call.name, call.arguments, self.ctx)
+
+        if self.audit is not None:
+            self.audit.tool_ran(
+                call.name,
+                call.arguments,
+                result.content,
+                is_error=result.is_error,
+                origin=self.origin,
+            )
         return self._tool_result_block(call, result)
 
+    # -- the gate --------------------------------------------------------
+
+    def _needs_confirmation(self, tool) -> bool:
+        """Whether this tool stops and asks.
+
+        The tool's own flag is the default; config can add or remove names
+        without touching code, because you will tune this list.
+        """
+        always = set(self.cfg.get("safety.always_confirm", []))
+        never = set(self.cfg.get("safety.never_confirm", []))
+        if tool.name in never:
+            return False
+        return tool.consequential or tool.name in always
+
+    def _ask_permission(self, tool, call: ToolCall) -> Decision:
+        request = ConfirmRequest(
+            tool_name=tool.name,
+            intent=tool.describe_call(call.arguments),
+            arguments=call.arguments,
+            origin=self.origin,
+        )
+        if self.confirmer is None:
+            # Fail closed. An agent with no way to ask must not act.
+            decision = Decision.no("there is no way to ask you right now")
+        else:
+            decision = self.confirmer.confirm(request)
+
+        if self.audit is not None:
+            self.audit.confirmation(
+                tool.name,
+                request.intent,
+                allowed=decision.allowed,
+                reason=decision.reason,
+                origin=self.origin,
+            )
+        return decision
+
     def _tool_result_block(self, call: ToolCall, result: ToolResult) -> dict[str, Any]:
+        content = result.content
+        if result.untrusted and not result.is_error:
+            flagged = find_instruction_like(content)
+            if flagged and self.audit is not None:
+                self.audit.blocked_injection(call.name, flagged[:3])
+            content = wrap_untrusted(
+                content,
+                source=call.name,
+                owner=self.cfg.get("assistant.owner", "the owner"),
+            )
         return {
             "type": "tool_result",
             "tool_use_id": call.id,
-            "content": result.content,
+            "content": content,
             "is_error": result.is_error,
         }
 
