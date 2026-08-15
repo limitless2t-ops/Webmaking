@@ -48,3 +48,25 @@ show_transcript = true
 # Below this many facts, all of them go into the prompt. Above it, Survel
 # selects what looks relevant to the conversation at hand.
 max_in_prompt = 40
+
+[heartbeat]
+enabled = true
+# How often the loop wakes to see what is due.
+tick_seconds = 60
+# Non-urgent things wait for waking hours. Only 'critical' gets through.
+quiet_start = "22:00"
+quiet_end = "07:00"
+max_parallel_checks = 4
+check_timeout_seconds = 120
+
+# One section per check. Tune these constantly -- that is what they are for.
+[checks.due_reminders]
+enabled = true
+interval_seconds = 1800
+# How many overdue items before this earns an interruption rather than a log line.
+overdue_threshold = 1
+
+[checks.heartbeat_alive]
+enabled = true
+interval_seconds = 86400
+announce = false

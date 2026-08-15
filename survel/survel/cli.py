@@ -12,7 +12,10 @@ import sys
 from .agent import Agent
 from .config import Config, load_config, load_dotenv
 from .llm import build_provider
+from .checks import build_check_registry
+from .heartbeat import Heartbeat
 from .memory import Memory
+from .notices import Notices
 from .tools import ToolContext, build_registry
 
 BANNER = """{name} -- typed session. Ctrl-C or /quit to leave.
@@ -134,12 +137,52 @@ def voice_loop(cfg: Config, agent: Agent) -> int:
     ).run()
 
 
+def show_held_notices(heartbeat: Heartbeat) -> None:
+    """Catch up on anything noticed while the interface was closed."""
+    held = heartbeat.catch_up()
+    if not held:
+        return
+    word = "thing" if len(held) == 1 else "things"
+    print(f"While you were away, {len(held)} {word} came up:\n")
+    for notice in held:
+        print(notice.format())
+    print("\n  (dismiss with: survel notices --dismiss <id>, or --dismiss-all)\n")
+
+
+def notices_command(cfg: Config, notices: Notices, args) -> int:
+    if args.dismiss_all:
+        count = notices.dismiss_all()
+        print(f"Cleared {count} notice(s).")
+        return 0
+    if args.dismiss:
+        cleared = notices.dismiss(args.dismiss)
+        print(f"Cleared: {cleared.title}" if cleared else f"No open notice starts with {args.dismiss!r}.")
+        return 0 if cleared else 1
+
+    open_notices = notices.open()
+    if not open_notices:
+        print("Nothing waiting.")
+        return 0
+    print(f"{len(open_notices)} open notice(s):\n")
+    for notice in open_notices:
+        print(notice.format())
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="survel", description="Survel, a voice-first assistant.")
     parser.add_argument("-c", "--config", help="path to config.toml")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("chat", help="typed conversation (default)")
     sub.add_parser("voice", help="push-to-talk conversation")
+
+    notices = sub.add_parser("notices", help="see and clear what Survel has surfaced")
+    notices.add_argument("--dismiss", metavar="ID", help="clear one notice")
+    notices.add_argument("--dismiss-all", action="store_true", help="clear everything")
+
+    pause = sub.add_parser("pause", help="kill switch: stop all proactive behaviour")
+    pause.add_argument("--reason", help="a note to your future self")
+    sub.add_parser("resume", help="undo pause")
     return parser
 
 
@@ -154,6 +197,25 @@ def main(argv: list[str] | None = None) -> int:
         max_in_prompt=cfg.get("memory.max_in_prompt", 40),
     )
     agent = Agent(cfg, build_provider(cfg), registry, ToolContext(cfg=cfg), memory)
+    notices = Notices(cfg.data_dir / "notices.json")
+    heartbeat = Heartbeat(cfg, build_check_registry(cfg), notices)
+
+    if args.command == "notices":
+        return notices_command(cfg, notices, args)
+    if args.command == "pause":
+        heartbeat.pause(args.reason or "")
+        print("Proactive behaviour paused. You can still talk to me normally.")
+        print(f"  (resume with: survel resume)")
+        return 0
+    if args.command == "resume":
+        heartbeat.resume()
+        print("Proactive behaviour resumed.")
+        return 0
+
+    if cfg.get("heartbeat.enabled", True):
+        heartbeat.prime()
+        heartbeat.start()
+    show_held_notices(heartbeat)
 
     if args.command == "voice":
         return voice_loop(cfg, agent)
