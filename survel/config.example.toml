@@ -21,3 +21,25 @@ data_dir = "data"
 
 [history]
 max_turns = 40
+
+[voice]
+# Ears: deepgram (default) or scripted (tests).
+stt = "deepgram"
+deepgram_model = "nova-3"
+language = "en"
+
+# Mouth: elevenlabs (default) or print (fallback / tests).
+tts = "elevenlabs"
+# TELL ME WHICH VOICE YOU WANT and this becomes a one-line edit.
+# Browse: https://elevenlabs.io/app/voice-library
+elevenlabs_voice_id = ""
+elevenlabs_model = "eleven_turbo_v2_5"
+
+# The push-to-talk key (a pynput Key name). Without pynput installed it falls
+# back to Enter-to-start / Enter-to-stop.
+key = "space"
+
+# Print what it thought you said, next to its reply. Keep this on while
+# building: when it answers the wrong question you need to see whether the
+# ears or the brain was at fault.
+show_transcript = true

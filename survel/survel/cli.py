@@ -96,11 +96,49 @@ def chat_loop(cfg: Config, agent: Agent) -> int:
         console.finish(reply)
 
 
+def voice_loop(cfg: Config, agent: Agent) -> int:
+    """Push-to-talk. The typed interface stays available; this is a second door."""
+    from .voice import PushToTalkMic, VoiceSession, build_speaker, build_transcriber
+    from .voice.tts import PrintSpeaker, SpeechError
+
+    name = cfg.get("assistant.name", "Survel")
+    mic = PushToTalkMic(key=cfg.get("voice.key", "space"))
+
+    try:
+        transcriber = build_transcriber(cfg)
+    except Exception as exc:
+        print(f"Voice needs working ears: {exc}")
+        print("The typed interface still works: survel chat")
+        return 1
+
+    try:
+        speaker = build_speaker(cfg)
+    except SpeechError as exc:
+        # Losing the voice is not losing the assistant.
+        print(f"(no speech output: {exc})")
+        print("(falling back to printing replies)\n")
+        speaker = PrintSpeaker()
+
+    print(f"{name} -- voice session.")
+    if not mic.has_key_listener:
+        print("  (pynput not available, so it is Enter-to-start / Enter-to-stop)")
+    print()
+
+    return VoiceSession(
+        agent,
+        mic,
+        transcriber,
+        speaker,
+        show_transcript=cfg.get("voice.show_transcript", True),
+    ).run()
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="survel", description="Survel, a voice-first assistant.")
     parser.add_argument("-c", "--config", help="path to config.toml")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("chat", help="typed conversation (default)")
+    sub.add_parser("voice", help="push-to-talk conversation")
     return parser
 
 
@@ -110,4 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config(args.config)
     registry = build_registry(cfg)
     agent = Agent(cfg, build_provider(cfg), registry, ToolContext(cfg=cfg))
+
+    if args.command == "voice":
+        return voice_loop(cfg, agent)
     return chat_loop(cfg, agent)
