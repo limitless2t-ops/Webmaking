@@ -13,6 +13,7 @@ from typing import Any, Callable
 
 from .config import Config
 from .llm import Provider, ProviderError, ToolCall, Turn
+from .memory import Memory
 from .tools import Registry, ToolContext, ToolResult
 
 TextSink = Callable[[str], None]
@@ -26,11 +27,17 @@ class Agent:
         provider: Provider,
         registry: Registry | None = None,
         tool_context: ToolContext | None = None,
+        memory: Memory | None = None,
     ) -> None:
         self.cfg = cfg
         self.provider = provider
         self.registry = registry or Registry()
         self.ctx = tool_context or ToolContext(cfg=cfg)
+        self.memory = memory
+        if memory is not None:
+            # Tools reach memory through the same instance the prompt uses, so
+            # a fact recorded mid-conversation is visible on the next turn.
+            self.ctx.extras.setdefault("memory", memory)
         self.messages: list[dict[str, Any]] = []
         self.max_turns: int = cfg.get("history.max_turns", 40)
         # The model may want several tools in a row before it is ready to
@@ -39,8 +46,13 @@ class Agent:
 
     # -- the system prompt -----------------------------------------------
 
-    def system_prompt(self) -> str:
-        """Who Survel is. Assembled fresh each turn so later tiers can add to it."""
+    def system_prompt(self, hint: str | None = None) -> str:
+        """Who Survel is, and what it already knows.
+
+        Assembled fresh each turn. ``hint`` is the current user turn, used to
+        pick which memories are worth loading once the store outgrows the
+        prompt.
+        """
         a = self.cfg.section("assistant")
         name = a.get("name", "Survel")
         owner = a.get("owner", "the user")
@@ -56,9 +68,15 @@ class Agent:
                     "guessing. If a request is ambiguous in a way that would change "
                     "what you do, ask one short question instead of assuming."
                 ),
+                self._memory_block(hint),
             ]
             if part
         )
+
+    def _memory_block(self, hint: str | None) -> str:
+        if self.memory is None:
+            return ""
+        return self.memory.render(self.memory.relevant(hint))
 
     # -- the single entry point ------------------------------------------
 
@@ -78,7 +96,7 @@ class Agent:
         mark = len(self.messages)
         self.messages.append({"role": "user", "content": user_text})
         try:
-            return self._converse(mark, on_text=on_text, on_event=on_event)
+            return self._converse(mark, user_text, on_text=on_text, on_event=on_event)
         except ProviderError as exc:
             # Roll back to before this turn so the conversation is not left
             # with a question that has no answer after it, or with tool calls
@@ -87,12 +105,17 @@ class Agent:
             return f"(I couldn't reach my brain just then: {exc})"
 
     def _converse(
-        self, mark: int, *, on_text: TextSink | None, on_event: EventSink | None
+        self,
+        mark: int,
+        hint: str,
+        *,
+        on_text: TextSink | None,
+        on_event: EventSink | None,
     ) -> str:
         """Think, run whatever tools were asked for, think again, until done."""
         for _ in range(self.max_tool_rounds):
             turn = self.provider.stream_turn(
-                system=self.system_prompt(),
+                system=self.system_prompt(hint),
                 messages=self.messages,
                 tools=self.registry.specs() or None,
                 on_text=on_text,

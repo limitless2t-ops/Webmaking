@@ -43,3 +43,8 @@ key = "space"
 # building: when it answers the wrong question you need to see whether the
 # ears or the brain was at fault.
 show_transcript = true
+
+[memory]
+# Below this many facts, all of them go into the prompt. Above it, Survel
+# selects what looks relevant to the conversation at hand.
+max_in_prompt = 40

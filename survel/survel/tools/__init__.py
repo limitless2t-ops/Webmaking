@@ -216,7 +216,7 @@ def validate_arguments(schema: dict[str, Any], args: dict[str, Any]) -> str | No
 # -- assembly ------------------------------------------------------------
 
 #: Tool modules loaded by default, in the order the interview asked for them.
-DEFAULT_MODULES = ("reminders", "notes", "web")
+DEFAULT_MODULES = ("reminders", "notes", "web", "memory_tools")
 
 
 def build_registry(cfg: Config, modules: tuple[str, ...] | None = None) -> Registry:

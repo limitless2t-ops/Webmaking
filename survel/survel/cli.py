@@ -12,6 +12,7 @@ import sys
 from .agent import Agent
 from .config import Config, load_config, load_dotenv
 from .llm import build_provider
+from .memory import Memory
 from .tools import ToolContext, build_registry
 
 BANNER = """{name} -- typed session. Ctrl-C or /quit to leave.
@@ -147,7 +148,12 @@ def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     cfg = load_config(args.config)
     registry = build_registry(cfg)
-    agent = Agent(cfg, build_provider(cfg), registry, ToolContext(cfg=cfg))
+    memory = Memory(
+        cfg.data_dir / "memory.json",
+        owner=cfg.get("assistant.owner", "the owner"),
+        max_in_prompt=cfg.get("memory.max_in_prompt", 40),
+    )
+    agent = Agent(cfg, build_provider(cfg), registry, ToolContext(cfg=cfg), memory)
 
     if args.command == "voice":
         return voice_loop(cfg, agent)
