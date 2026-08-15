@@ -12,6 +12,7 @@ import sys
 from .agent import Agent
 from .config import Config, load_config, load_dotenv
 from .llm import build_provider
+from .tools import ToolContext, build_registry
 
 BANNER = """{name} -- typed session. Ctrl-C or /quit to leave.
   /reset   forget this conversation
@@ -35,6 +36,13 @@ class Console:
     def on_event(self, event: str) -> None:
         # Show *something* the moment we start waiting, so a silence never
         # reads as "it broke".
+        if event.startswith("running:"):
+            # Show which tool is running, so a pause is explained rather than
+            # mysterious.
+            sys.stdout.write(f"\n  [{event.split(':', 1)[1]}]\n")
+            sys.stdout.flush()
+            self._started_text = False
+            return
         if event == "thinking" and not self._thinking_shown:
             self._thinking_shown = True
             sys.stdout.write("(thinking...)")
@@ -100,5 +108,6 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     load_dotenv()
     cfg = load_config(args.config)
-    agent = Agent(cfg, build_provider(cfg))
+    registry = build_registry(cfg)
+    agent = Agent(cfg, build_provider(cfg), registry, ToolContext(cfg=cfg))
     return chat_loop(cfg, agent)
